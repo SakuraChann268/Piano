@@ -1,0 +1,379 @@
+
+-- 🔒 CHỐNG TRÙNG UI
+
+if game.CoreGui:FindFirstChild("PianoHub") then
+
+    game.CoreGui.PianoHub:Destroy()
+
+end
+
+local HttpService = game:GetService("HttpService")
+
+local playing = false
+
+local currentButton = nil
+
+local songs = {}
+
+local favorites = {}
+
+local showOnlyFav = false
+
+-- 💾 LOAD FAVORITE
+
+pcall(function()
+
+    if isfile("piano_fav.json") then
+
+        favorites = HttpService:JSONDecode(readfile("piano_fav.json"))
+
+    end
+
+end)
+
+local function saveFav()
+
+    pcall(function()
+
+        writefile("piano_fav.json", HttpService:JSONEncode(favorites))
+
+    end)
+
+end
+
+-- 🎨 GUI
+
+local gui = Instance.new("ScreenGui", game.CoreGui)
+
+gui.Name = "PianoHub"
+
+gui.ResetOnSpawn = false
+
+local toggle = Instance.new("TextButton", gui)
+
+toggle.Size = UDim2.new(0,140,0,45)
+
+toggle.Position = UDim2.new(0,20,0.5,-20)
+
+toggle.Text = "Piano"
+
+toggle.BackgroundColor3 = Color3.fromRGB(45,45,45)
+
+toggle.TextColor3 = Color3.new(1,1,1)
+
+toggle.TextScaled = true
+
+Instance.new("UICorner", toggle)
+
+local frame = Instance.new("Frame", gui)
+
+frame.Size = UDim2.new(0,430,0,600)
+
+frame.Position = UDim2.new(0.5,-215,0.5,-300)
+
+frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+
+frame.Visible = false
+
+Instance.new("UICorner", frame)
+
+toggle.MouseButton1Click:Connect(function()
+
+    frame.Visible = not frame.Visible
+
+end)
+
+local title = Instance.new("TextLabel", frame)
+
+title.Size = UDim2.new(1,0,0,40)
+
+title.BackgroundTransparency = 1
+
+title.Text = "Piano"
+
+title.TextColor3 = Color3.new(1,1,1)
+
+title.TextScaled = true
+
+-- ⭐ FILTER
+
+local favBtn = Instance.new("TextButton", frame)
+
+favBtn.Size = UDim2.new(0,130,0,30)
+
+favBtn.Position = UDim2.new(1,-140,0,5)
+
+favBtn.Text = "⭐ Tất cả"
+
+favBtn.BackgroundColor3 = Color3.fromRGB(60,60,60)
+
+favBtn.TextColor3 = Color3.new(1,1,1)
+
+Instance.new("UICorner", favBtn)
+
+-- 🔍 SEARCH
+
+local searchBox = Instance.new("TextBox", frame)
+
+searchBox.Size = UDim2.new(1,-20,0,35)
+
+searchBox.Position = UDim2.new(0,10,0,45)
+
+searchBox.PlaceholderText = "Tìm nhạc..."
+
+searchBox.BackgroundColor3 = Color3.fromRGB(40,40,40)
+
+searchBox.TextColor3 = Color3.new(1,1,1)
+
+Instance.new("UICorner", searchBox)
+
+-- 📜 SCROLL
+
+local scroll = Instance.new("ScrollingFrame", frame)
+
+scroll.Size = UDim2.new(1,0,1,-90)
+
+scroll.Position = UDim2.new(0,0,0,90)
+
+scroll.BackgroundTransparency = 1
+
+local layout = Instance.new("UIListLayout", scroll)
+
+layout.Padding = UDim.new(0,8)
+
+layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+
+    scroll.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y)
+
+end)
+
+-- 🎵 CREATE SONG
+
+function createSong(name,bpmValue,loader,scriptLink)
+
+    table.insert(songs,{
+
+        name=name,
+
+        bpm=bpmValue,
+
+        loader=loader,
+
+        script=scriptLink
+
+    })
+
+end
+
+-- 🧠 RENDER
+
+function renderSongs(list)
+
+    for _,v in pairs(scroll:GetChildren()) do
+
+        if v:IsA("Frame") then v:Destroy() end
+
+    end
+
+    table.sort(list,function(a,b) return a.name < b.name end)
+
+    for _,s in ipairs(list) do
+
+        if showOnlyFav and not favorites[s.name] then continue end
+
+        local item = Instance.new("Frame", scroll)
+
+        item.Size = UDim2.new(1,-10,0,50)
+
+        item.BackgroundColor3 = Color3.fromRGB(50,50,50)
+
+        Instance.new("UICorner", item)
+
+        local btn = Instance.new("TextButton", item)
+
+        btn.Size = UDim2.new(1,-50,1,0)
+
+        btn.Text = s.name
+
+        btn.BackgroundTransparency = 1
+
+        btn.TextColor3 = Color3.new(1,1,1)
+
+        local star = Instance.new("TextButton", item)
+
+        star.Size = UDim2.new(0,40,1,0)
+
+        star.Position = UDim2.new(1,-40,0,0)
+
+        star.Text = favorites[s.name] and "★" or "☆"
+
+        star.BackgroundTransparency = 1
+
+        star.TextColor3 = Color3.fromRGB(255,215,0)
+
+        star.MouseButton1Click:Connect(function()
+
+            favorites[s.name] = not favorites[s.name]
+
+            saveFav()
+
+            renderSongs(list)
+
+        end)
+
+        btn.MouseButton1Click:Connect(function()
+
+            if playing then return end
+
+            playing = true
+
+            if currentButton then
+
+                currentButton.BackgroundColor3 = Color3.fromRGB(50,50,50)
+
+            end
+
+            currentButton = item
+
+            item.BackgroundColor3 = Color3.fromRGB(0,170,255)
+
+            spawn(function()
+
+                bpm = s.bpm
+
+                loadstring(game:HttpGet(s.loader,true))()
+
+                loadstring(game:HttpGet(s.script,true))()
+
+                playing = false
+
+            end)
+
+        end)
+
+    end
+
+end
+
+-- ⭐ FILTER
+
+favBtn.MouseButton1Click:Connect(function()
+
+    showOnlyFav = not showOnlyFav
+
+    favBtn.Text = showOnlyFav and "⭐ Yêu thích" or "⭐ Tất cả"
+
+    renderSongs(songs)
+
+end)
+
+-- 🔍 SEARCH
+
+searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+
+    local t = string.lower(searchBox.Text)
+
+    local filtered = {}
+
+    for _,s in ipairs(songs) do
+
+        if string.find(string.lower(s.name),t) then
+
+            table.insert(filtered,s)
+
+        end
+
+    end
+
+    renderSongs(filtered)
+
+end)
+
+------------------------------------------------------------
+
+-- 🎧 FULL SONG LIST
+
+------------------------------------------------------------
+
+createSong("10 Ngàn Năm",110,"https://cdn.jsdelivr.net/gh/hellohellohell012321/TALENTLESS@main/loader_main.lua","https://gist.githack.com/talentless-custom-songs/3722cdaffcc002609f724e726949ade5/raw/custom_song.lua")
+
+createSong("1 Vòng Việt Nam",80,"https://cdn.jsdelivr.net/gh/hellohellohell012321/TALENTLESS@main/loader_main.lua","https://gist.githack.com/talentless-custom-songs/36e0f0366b6a9c1fb938457201604c1d/raw/custom_song.lua")
+
+createSong("2 Phút Hơn",128,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/6a6a30ce22a5961674ff51123c1b39e8/raw/custom_song.lua")
+
+createSong("Ai Đưa Em Về",100,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/8e56fd1bf65d1bc1b64ad6f963f20072/raw/custom_song.lua")
+
+createSong("Akuma no Ko",90,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/e0e328beed51e30548aa5ac72874b612/raw/custom_song.lua")
+
+createSong("Ấn Nút Thả Giấc Mơ",108,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/6d2cfef3c728ff18078d13ba1ad05ab5/raw/custom_song.lua")
+
+createSong("Bạc Phận",120,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/d34a23ca8cd14921d9f6e90235ce1c6e/raw/custom_song.lua")
+
+createSong("Bóng Lá Rơi",160,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/45d4b80fed3867ecea830da7f32997e5/raw/custom_song.lua")
+
+createSong("Call of Silence",60,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/7bcabfe89df83ea4df7533a0eea99e55/raw/custom_song.lua")
+
+createSong("Cause I Love You",90,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/124f063ad4ff6d59c90a8dc11bd01e81/raw/custom_song.lua")
+
+createSong("Chúng Ta Không Thuộc Về Nhau",105,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/79494b1e881b322dc9fd872cb67e0129/raw/custom_song.lua")
+
+createSong("Cry For Me",183,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/ccc88e530988db3672dc401a65ce2e39/raw/custom_song.lua")
+
+createSong("Doraemon",126,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/e912cec53a225b2d716b8cac96d5b05a/raw/custom_song.lua")
+
+createSong("Em Của Ngày Hôm Qua",105,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/67e4c9f028cdda166ba40be117d4c5c1/raw/custom_song.lua")
+
+createSong("Golden Hour",120,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/4b46fbeece2f0f76788a13e8f23ac413/raw/custom_song.lua")
+
+createSong("Haru Haru",126,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/67b0a8fe80e2623e108980619f509dd0/raw/custom_song.lua")
+
+createSong("Hoa Cỏ Lau",150,"https://cdn.jsdelivr.net/gh/hellohellohell012321/TALENTLESS@main/loader_main.lua","https://gist.githack.com/talentless-custom-songs/8b86af8d335b7c47a69be09d6d02e424/raw/custom_song.lua")
+
+createSong("Không Buông",120,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/463d29d22801c1627d0b4ac8c50ee083/raw/custom_song.lua")
+
+createSong("Là Người Đầu Tiên",122,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/4438ab6c01460a306624f9d75761dcd3/raw/custom_song.lua")
+
+createSong("Minecraft",120,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/791ad51d19550fe54532276b230d068b/raw/custom_song.lua")
+
+createSong("Mất Kết Nối",132,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/b9a1dd06723de78fc6f4480a04967237/raw/custom_song.lua")
+
+createSong("Mưa Đá",120,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/ebeeb5e3adf4bbab11faf4d3f510c002/raw/custom_song.lua")
+
+createSong("Nà Ná Na Phùng Thanh Độ",120,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/49caacfc370fb459bab9670441a0833a/raw/custom_song.lua")
+
+createSong("Nếu Ngày Ấy",120,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/2a91e8d0fda5852ecaea6573de0696c5/raw/custom_song.lua")
+
+createSong("Người Yêu Bỏ Lỡ",140,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/32ce61b6955eeb0492a9e848374c93c4/raw/custom_song.lua")
+
+createSong("Nơi Này Có Anh",90,"https://cdn.jsdelivr.net/gh/hellohellohell012321/TALENTLESS@main/loader_main.lua","https://gist.githack.com/talentless-custom-songs/01bd21299c602916c5c0842c981d7eeb/raw/custom_song.lua")
+
+createSong("Phép Màu",70,"https://cdn.jsdelivr.net/gh/hellohellohell012321/TALENTLESS@main/loader_main.lua","https://gist.githack.com/talentless-custom-songs/0c1e7ffb16f3a749ee438b71da1c08bb/raw/custom_song.lua")
+
+createSong("Rush E",130,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/969bd50ed8bce69d1ac4f4bca9f3a660/raw/custom_song.lua")
+
+createSong("Sao Mình Chưa Nắm Tay Nhau",100,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/9eb9b404b3c709d024f97c3a04b4c6d6/raw/custom_song.lua")
+
+createSong("See Tình",118,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/0002eea59f08347b258e1f494742b2b4/raw/custom_song.lua")
+
+createSong("Sóng Gió",120,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/c8bf7fbce5acf3f4b7125edb081d3f9f/raw/custom_song.lua")
+
+createSong("Thằng Điên",120,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/6acb1ba257f3ac95507d730e77464f81/raw/custom_song.lua")
+
+createSong("Tháng Tư Là Lời Nói Dối Của Em",64,"https://cdn.jsdelivr.net/gh/hellohellohell012321/TALENTLESS@main/loader_main.lua","https://gist.githack.com/talentless-custom-songs/2f3572ce3ca4180eb0b75e3066f104fc/raw/custom_song.lua")
+
+createSong("Thiên Lý Ơi",90,"https://cdn.jsdelivr.net/gh/hellohellohell012321/TALENTLESS@main/loader_main.lua","https://gist.githack.com/talentless-custom-songs/0d79716f94d27b7f2ed7051c885e187b/raw/custom_song.lua")
+
+createSong("Thiếu Niên Hoa Hồng",95,"https://cdn.jsdelivr.net/gh/hellohellohell012321/TALENTLESS@main/loader_main.lua","https://gist.githack.com/talentless-custom-songs/cb69bab1e5a29a09834c8b9ffecbd28f/raw/custom_song.lua")
+
+createSong("Young Girl A",129,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/f16c2e81a4fa2d4c17f1c9e923c4b691/raw/custom_song.lua")
+
+createSong("Fake Love",120,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/ef97e4da6d39b02bdc455bb4c9b1a4c6/raw/custom_song.lua")
+
+createSong("Yume to Hazakura",82,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/e8b84203bb78aeb296196bdf7ac491d1/raw/custom_song.lua")
+
+createSong("Love Story",90,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/391b6946bbe4f65fb531acda1e0aadfd/raw/custom_song.lua")
+
+createSong("Và Thế Giới Đã Mất Đi 1 Người Cô Đơn",120,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/959ae45cc95eb585bef313c71598fb8a/raw/custom_song.lua")
+------------------------------------------------------------
+
+renderSongs(songs)
