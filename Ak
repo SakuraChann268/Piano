@@ -376,6 +376,12 @@ createSong("Love Story",90,"https://hellohellohell0.com/talentless-raw/loader_ma
 createSong("Và Thế Giới Đã Mất Đi 1 Người Cô Đơn",120,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/959ae45cc95eb585bef313c71598fb8a/raw/custom_song.lua")
 
 createSong("Vết Mưa",120,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/c1cae087cc30f14e8d1c15badbf03fc7/raw/custom_song.lua")
+
+createSong("3107-2",60,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/9b3fa909cfc78ccf2e45befce1616552/raw/custom_song.lua")
+
+createSong("3107-3",68,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/118e2c0d8b075bcbba3f5e6b5e904431/raw/custom_song.lua")
+
+createSong("Dù Cho Tận Thế",116,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/57bd8aac46b8b2ee58844a607402ae2b/raw/custom_song.lua")
 ------------------------------------------------------------
 
 renderSongs(songs)
