@@ -374,6 +374,8 @@ createSong("Yume to Hazakura",82,"https://hellohellohell0.com/talentless-raw/loa
 createSong("Love Story",90,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/391b6946bbe4f65fb531acda1e0aadfd/raw/custom_song.lua")
 
 createSong("Và Thế Giới Đã Mất Đi 1 Người Cô Đơn",120,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/959ae45cc95eb585bef313c71598fb8a/raw/custom_song.lua")
+
+createSong("Vết Mưa",120,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/c1cae087cc30f14e8d1c15badbf03fc7/raw/custom_song.lua")
 ------------------------------------------------------------
 
 renderSongs(songs)
