@@ -329,7 +329,7 @@ createSong("Haru Haru",126,"https://hellohellohell0.com/talentless-raw/loader_ma
 
 createSong("Hoa Cỏ Lau",150,"https://cdn.jsdelivr.net/gh/hellohellohell012321/TALENTLESS@main/loader_main.lua","https://gist.githack.com/talentless-custom-songs/8b86af8d335b7c47a69be09d6d02e424/raw/custom_song.lua")
 
-createSong("Không Buông",120,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/463d29d22801c1627d0b4ac8c50ee083/raw/custom_song.lua")
+createSong("Không Buông",70,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/84abce2f4b43b4a6ce3abc05baa4e015/raw/custom_song.lua")
 
 createSong("Là Người Đầu Tiên",122,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/4438ab6c01460a306624f9d75761dcd3/raw/custom_song.lua")
 
@@ -380,6 +380,10 @@ createSong("Vết Mưa",65,"https://hellohellohell0.com/talentless-raw/loader_ma
 createSong("3107-2",60,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/9b3fa909cfc78ccf2e45befce1616552/raw/custom_song.lua")
 
 createSong("3107-3",68,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/118e2c0d8b075bcbba3f5e6b5e904431/raw/custom_song.lua")
+
+createSong("Tiệc Trà Sao",108,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/8f1cd4ba9343ea359a1925b5ec69f8ca/raw/custom_song.lua")
+
+createSong("Bá Hổ Thuyết",134,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/9b67e2cdfb28fa90dca2c8d2804185fe/raw/custom_song.lua")
 
 createSong("Dù Cho Tận Thế",116,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/57bd8aac46b8b2ee58844a607402ae2b/raw/custom_song.lua")
 ------------------------------------------------------------
