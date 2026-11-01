@@ -386,6 +386,8 @@ createSong("Tiệc Trà Sao",108,"https://hellohellohell0.com/talentless-raw/loa
 createSong("Bá Hổ Thuyết",134,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/9b67e2cdfb28fa90dca2c8d2804185fe/raw/custom_song.lua")
 
 createSong("Dù Cho Tận Thế",116,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/57bd8aac46b8b2ee58844a607402ae2b/raw/custom_song.lua")
+
+createSong("Phonecert",108,"https://hellohellohell0.com/talentless-raw/loader_main.lua","https://gist.githack.com/talentless-custom-songs/74d7635e6e8e7803800045badb37e76f/raw/custom_song.lua")
 ------------------------------------------------------------
 
 renderSongs(songs)
